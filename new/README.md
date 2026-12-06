@@ -67,8 +67,9 @@ benchmarks are enabled. Ninja reuses completed build steps.
 If `hipfile` failed in libstdc++ 16's `<format>` at the
 `[[__gnu__::__noinline__]]` attribute, rerun `build` with the same target
 and work directory. Both `configure` and `build` apply the local patches
-before invoking CMake. The hipFile patch hides HIP's macro while including
-`<chrono>`, then restores it.
+before invoking CMake. The hipFile target forces `<chrono>` to be loaded
+first for its Linux Clang C++ sources so libstdc++ parses the attribute
+before the HIP macro is defined.
 
 ## Package layout
 
