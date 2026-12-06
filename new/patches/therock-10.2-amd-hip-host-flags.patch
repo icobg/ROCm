@@ -1,0 +1,23 @@
+diff --git a/cmake/therock_subproject.cmake b/cmake/therock_subproject.cmake
+--- a/cmake/therock_subproject.cmake
++++ b/cmake/therock_subproject.cmake
+@@ -1869,6 +1869,19 @@
+     list(APPEND _compiler_toolchain_addl_depends "${_hip_stamp_dir}/stage.stamp")
+     string(APPEND _toolchain_contents "string(APPEND CMAKE_CXX_FLAGS_INIT \" --hip-path=@_hip_dist_dir@\")\n")
+     string(APPEND _toolchain_contents "string(APPEND CMAKE_CXX_FLAGS_INIT \" --hip-device-lib-path=@_amd_llvm_device_lib_path@\")\n")
++    # Parse libstdc++ 16's chrono/format headers before HIP defines __noinline__.
++    # RCCL copies target compile options into commands that have no language.
++    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++      string(APPEND _toolchain_contents [=[
++if(DEFINED CMAKE_CXX_FLAGS)
++  if(NOT CMAKE_CXX_FLAGS MATCHES "(^|[ \t])-include[ \t]+chrono([ \t]|$)")
++    string(APPEND CMAKE_CXX_FLAGS " -include chrono")
++  endif()
++else()
++  string(APPEND CMAKE_CXX_FLAGS_INIT " -include chrono")
++endif()
++]=])
++    endif()
+     string(APPEND _toolchain_contents "set(CMAKE_HIP_COMPILER \"@AMD_LLVM_CXX_COMPILER@\")\n")
+     if(CMAKE_HIP_COMPILER_LAUNCHER)
+       string(APPEND _toolchain_contents "set(CMAKE_HIP_COMPILER_LAUNCHER \"@CMAKE_HIP_COMPILER_LAUNCHER@\")\n")

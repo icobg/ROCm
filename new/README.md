@@ -67,9 +67,11 @@ benchmarks are enabled. Ninja reuses completed build steps.
 If `hipfile` or `rocRoller` failed in libstdc++ 16's `<format>` at the
 `[[__gnu__::__noinline__]]` attribute, rerun `build` with the same target
 and work directory. Both `configure` and `build` apply the local patches
-before invoking CMake. The Linux `amd-hip` toolchain loads `<chrono>` first
-for C++ compilations so libstdc++ parses the attribute before HIP defines
-the macro. Ninja rebuilds affected C++ objects when the flags change.
+before invoking CMake. The Linux `amd-hip` toolchain adds `-include chrono`
+to the host C++ flags so libstdc++ parses the attribute before HIP defines
+the macro. RCCL's device linker reads the HIP paths from those flags.
+Rerun `configure` if an earlier build reported a `COMPILE_LANGUAGE` error
+from RCCL's device linker. Ninja rebuilds affected objects as needed.
 
 If `rocprofiler-systems` reports `install CODE given unknown argument:
 "OPTIONAL"`, rerun `build` with the same target and work directory. The

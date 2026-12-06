@@ -123,7 +123,12 @@ apply_local_patch() {
 apply_local_patches() {
     apply_local_patch "$source_dir" therock-10.2-primlibs-benchmark-deps.patch
     if [[ $full == ON ]]; then
-        apply_local_patch "$source_dir" therock-10.2-amd-hip-gcc16-format.patch
+        # Migrate existing source trees from the directory-wide compile option.
+        local old_patch=$project_dir/patches/therock-10.2-amd-hip-gcc16-format.patch
+        if git -C "$source_dir" apply --reverse --check "$old_patch" 2>/dev/null; then
+            git -C "$source_dir" apply --reverse "$old_patch"
+        fi
+        apply_local_patch "$source_dir" therock-10.2-amd-hip-host-flags.patch
     fi
 }
 
