@@ -1,0 +1,15 @@
+diff --git a/projects/hipfile/src/amd_detail/stats.h b/projects/hipfile/src/amd_detail/stats.h
+--- a/projects/hipfile/src/amd_detail/stats.h
++++ b/projects/hipfile/src/amd_detail/stats.h
+@@ -12,6 +12,11 @@
+ #include <array>
+ #include <algorithm>
+ #include <atomic>
++// libstdc++ 16's <chrono> includes <format>, which uses [[gnu::__noinline__]].
++// Keep the HIP macro from expanding inside the attribute name.
++#pragma push_macro("__noinline__")
++#undef __noinline__
+ #include <chrono>
++#pragma pop_macro("__noinline__")
+ #include <functional>
+ #include <memory>

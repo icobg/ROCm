@@ -64,6 +64,11 @@ the same target and work directory. The wrapper patches the pinned source
 checkout so the primitive-library benchmark hook is used only when
 benchmarks are enabled. Ninja reuses completed build steps.
 
+If `hipfile` failed in libstdc++ 16's `<format>` at the
+`[[__gnu__::__noinline__]]` attribute, rerun `configure` and `build` with
+the same target and work directory. The wrapper patches hipFile to hide
+HIP's macro while including `<chrono>`, then restores the macro.
+
 ## Package layout
 
 [config/rocm-packages.tsv](config/rocm-packages.tsv) records the package groups
