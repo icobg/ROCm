@@ -79,12 +79,26 @@ ROCprofiler Compute.
 
 ## Test and install
 
-Install the SDK package set with Slackware's `installpkg` as root. The example
-assumes a clean output directory containing one build of the SDK. Then
-activate the installed SDK in a fresh Bash session and run the smoke test.
+TheRock's CMake graph determines the build order. The `package` step writes an
+`install-order-<version>-<target>.txt` file for Slackware. It uses the same
+TheRock package dependencies as `install/slack-required` and lists the
+archives generated for that target. Mutually dependent packages are grouped
+together after their external prerequisites, in the order they appear in
+TheRock's native package manifest.
+
+Run the following in a Bash shell as root, from the package output directory.
+For a family build, use `install-order-10.2.0-gfx110X-all.txt`.
 
 ```bash
-installpkg packages/amdrocm-*-10.2.0-x86_64-1_gfx1100condor.txz
+mapfile -t rocm_packages < install-order-10.2.0-gfx1100.txt &&
+  test "${#rocm_packages[@]}" -gt 0 &&
+  /sbin/installpkg "${rocm_packages[@]}"
+```
+
+After all packages are installed, activate the SDK in a fresh Bash session
+as your regular user and run the smoke test from this source directory.
+
+```bash
 source /opt/rocm/core-10.2/activate.sh
 ./smoke-test.sh "$ROCM_PATH" gfx1100
 ```

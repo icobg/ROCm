@@ -4,6 +4,7 @@
 import argparse
 import csv
 import filecmp
+from graphlib import TopologicalSorter
 import json
 import os
 from pathlib import Path
@@ -166,6 +167,49 @@ def create_package(args, name, components, dependencies, files, temporary_output
     return archive
 
 
+def installation_order(requirements):
+    """Keep mutually dependent packages together and order their groups."""
+    reachable = {}
+    for package in requirements:
+        seen = {package}
+        pending = [package]
+        while pending:
+            unseen = requirements[pending.pop()] - seen
+            seen.update(unseen)
+            pending.extend(unseen)
+        reachable[package] = seen
+
+    groups = {}
+    group_for = {}
+    for package in requirements:
+        if package in group_for:
+            continue
+        members = [
+            member for member in requirements
+            if member in reachable[package] and package in reachable[member]
+        ]
+        groups[package] = members
+        group_for.update(dict.fromkeys(members, package))
+
+    priority = {package: index for index, package in enumerate(requirements)}
+    group_requirements = {
+        group: sorted(
+            {
+                group_for[dependency]
+                for member in members for dependency in requirements[member]
+                if group_for[dependency] != group
+            },
+            key=priority.__getitem__,
+        )
+        for group, members in groups.items()
+    }
+    return [
+        package
+        for group in TopologicalSorter(group_requirements).static_order()
+        for package in groups[group]
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -192,21 +236,29 @@ def main():
     for relative in ownership:
         if any(parent in ownership for parent in relative.parents):
             raise ValueError(f"Payload uses both a directory and a file at a parent of {relative}")
+    dependencies = {
+        name: required & payloads.keys()
+        for name, required in requirements.items()
+        if name in payloads
+    }
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".therock-packages-", dir=args.output) as temp:
         archives = [
             create_package(
-                args, name, descriptions[name],
-                requirements.get(name, set()) & payloads.keys(),
-                files, Path(temp),
+                args, name, descriptions[name], dependencies[name], payloads[name], Path(temp),
             )
-            for name, files in payloads.items()
+            for name in installation_order(dependencies)
         ]
+        order_file = Path(temp) / f"install-order-{args.version}-{args.target}.txt"
+        order_file.write_text(
+            "".join(f"{archive.name}\n" for archive in archives), encoding="utf-8"
+        )
         for archive in archives:
             destination = args.output / archive.name
             archive.replace(destination)
             print(destination)
+        order_file.replace(args.output / order_file.name)
 
 
 if __name__ == "__main__":
