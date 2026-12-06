@@ -123,8 +123,7 @@ apply_local_patch() {
 apply_local_patches() {
     apply_local_patch "$source_dir" therock-10.2-primlibs-benchmark-deps.patch
     if [[ $full == ON ]]; then
-        apply_local_patch "$source_dir/rocm-systems" rocm-10.2-hipfile-gcc16-format.patch
-        apply_local_patch "$source_dir/rocm-systems" rocm-10.2-hipfile-cxx-headers.patch
+        apply_local_patch "$source_dir" therock-10.2-amd-hip-gcc16-format.patch
     fi
 }
 

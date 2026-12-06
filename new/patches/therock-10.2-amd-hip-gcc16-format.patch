@@ -1,0 +1,14 @@
+diff --git a/cmake/therock_subproject.cmake b/cmake/therock_subproject.cmake
+--- a/cmake/therock_subproject.cmake
++++ b/cmake/therock_subproject.cmake
+@@ -866,3 +866,10 @@
++  # Parse libstdc++ 16's chrono/format headers before HIP defines __noinline__.
++  # This is a host C++ workaround; HIP kernel compilation keeps its flags.
++  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND _compiler_toolchain STREQUAL "amd-hip")
++    string(APPEND _init_contents
++      "add_compile_options(\"$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include chrono>\")\n")
++  endif()
++
+   # Enable reproducible builds on Windows. /Brepro makes the linker (both
+   # MSVC link.exe and lld-link) zero out timestamps in PE headers, producing
+   # deterministic output.
