@@ -71,6 +71,11 @@ before invoking CMake. The Linux `amd-hip` toolchain loads `<chrono>` first
 for C++ compilations so libstdc++ parses the attribute before HIP defines
 the macro. Ninja rebuilds affected C++ objects when the flags change.
 
+If `rocprofiler-systems` reports `install CODE given unknown argument:
+"OPTIONAL"`, rerun `build` with the same target and work directory. The
+wrapper prepares the pinned timemory submodule and fixes its install rule
+before the profiler is configured.
+
 ## Package layout
 
 [config/rocm-packages.tsv](config/rocm-packages.tsv) records the package groups

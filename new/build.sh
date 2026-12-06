@@ -159,6 +159,15 @@ build() {
     [[ -f $build_dir/build.ninja ]] || die "Run $0 ${profile_arg}configure before building."
     check_checkout
     apply_local_patches
+    if [[ $full == ON ]]; then
+        local systems_dir=$source_dir/rocm-systems
+        local timemory_path=projects/rocprofiler-systems/external/timemory
+        local timemory_dir=$systems_dir/$timemory_path
+        if [[ ! -f $timemory_dir/source/tools/timemory-stubs/CMakeLists.txt ]]; then
+            git -C "$systems_dir" submodule update --init --depth 1 -- "$timemory_path"
+        fi
+        apply_local_patch "$timemory_dir" timemory-cmake-install-code.patch
+    fi
     rm -f -- "$build_stamp"
     PATH="$venv_dir/bin:$PATH" cmake --build "$build_dir" --target "$build_target"
     touch -- "$build_stamp"
