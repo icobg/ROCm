@@ -1,0 +1,11 @@
+rocm-therock-core: rocm-therock-core (AMD ROCm compiler and HIP runtime)
+rocm-therock-core:
+rocm-therock-core: AMD LLVM, ROCR/HSA, rocminfo and the HIP runtime built with
+rocm-therock-core: TheRock for Slackware x86_64.
+rocm-therock-core:
+rocm-therock-core: Start a Bash session and source /opt/rocm/core-10.2/activate.sh.
+rocm-therock-core:
+rocm-therock-core: https://github.com/ROCm/TheRock
+rocm-therock-core:
+rocm-therock-core:
+rocm-therock-core:

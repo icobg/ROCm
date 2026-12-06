@@ -1,0 +1,27 @@
+package	components
+amdrocm-base	rocm-core, rocminfo, rocm-cmake, half
+amdrocm-llvm	AMD Clang, HIPCC, FLANG
+amdrocm-runtime	HIP, ROCR, runtime compilation
+amdrocm-amdsmi	AMD SMI
+amdrocm-rand	rocRAND, hipRAND
+amdrocm-fft	rocFFT, hipFFT, hipFFTW
+amdrocm-blas	rocBLAS, hipBLAS, hipBLASLt, hipSPARSELt
+amdrocm-sparse	rocSPARSE, hipSPARSE
+amdrocm-solver	rocSOLVER, hipSOLVER
+amdrocm-dnn	MIOpen, hipDNN
+amdrocm-ccl-dev	rocPRIM, rocThrust, hipCUB, rocWMMA, libhipcxx
+amdrocm-ck	Composable Kernel
+amdrocm-profiler	rocprofiler-systems, rocprofiler-compute, rocprofiler-sdk, roctracer
+amdrocm-profiler-base	rocprofiler-sdk, roctracer
+amdrocm-debugger	ROCgdb, ROCdbgapi, ROCR Debug Agent
+amdrocm-hipify	HIPIFY
+amdrocm-opencl	OpenCL runtime, ICD loader
+amdrocm-decode	rocDecode
+amdrocm-jpeg	rocJPEG
+amdrocm-rpp	RPP
+amdrocm-rccl	RCCL
+amdrocm-rdc	ROCm Data Center Tool
+amdrocm-rocshmem	rocSHMEM
+amdrocm-thread	hipThreads
+amdrocm-hipfile	hipFile
+amdrocm-sysdeps	Bundled third-party dependencies

@@ -1,0 +1,101 @@
+# ROCm 10.2 for Slackware
+
+This directory builds and packages the ROCm SDK on Slackware x86_64 current.
+It pins the
+[TheRock 10.2 release](https://github.com/ROCm/TheRock/releases/tag/therock-10.2)
+to commit `9a27442c51d1857d642a0990bdd5de19a55226aa`.
+
+Use a Bash session with the system compiler and without an active ROCm or
+Python environment. The build needs Git, CMake 3.25 or newer, Ninja, Python
+with venv and pip, GCC/G++, GNU build tools and the
+[patchelf build specified by TheRock](https://github.com/ROCm/TheRock/blob/9a27442c51d1857d642a0990bdd5de19a55226aa/dockerfiles/install_pinned_patchelf.sh).
+TheRock installs Meson into the build venv. Keep network access available
+during fetch and build, since some subprojects download their own pinned
+dependencies during configuration. TheRock estimates roughly 200 GB of
+free disk space for a source build. The full profile also builds ROCgdb and
+the Mirage emulator. TheRock documents a Rust 1.95 toolchain for Mirage.
+
+## Build and package
+
+Use a checkout of this repository for the build scripts. Keep the checkout
+where it is and direct the build and package output to the production volume.
+
+```bash
+cd /path/to/ROCm
+git switch therock-10.2.0
+cd new
+export THEROCK_WORK_DIR=/mnt/build/rocm-10.2/work
+export THEROCK_OUTPUT_DIR=/mnt/build/rocm-10.2/packages
+```
+
+For a separate local checkout of the same committed revision, run
+`git worktree add --detach /mnt/build/rocm-packaging-src therock-10.2.0`
+from the original repository, then run the build from the worktree's `new/`
+directory. A different builder can clone the same branch once it has been
+published to the packaging repository's Git remote. During `fetch`, the build
+script clones the pinned release directly from AMD's `ROCm/TheRock` repository
+and fetches its pinned submodules. Build trees and generated packages are
+ignored by Git.
+
+Run the commands from this directory. [config/rocm-version](config/rocm-version)
+sets the build version, default GPU target (`gfx1100`), family
+(`gfx110X-all`), and install prefix. The
+[GPU definitions at the pinned commit](https://github.com/ROCm/TheRock/blob/9a27442c51d1857d642a0990bdd5de19a55226aa/cmake/therock_amdgpu_targets.cmake)
+list the accepted targets.
+
+```bash
+./build.sh
+```
+
+Pass an explicit target such as `./build.sh gfx1101` for one GPU, or
+`./build.sh --family` for all targets in the configured family.
+For separate steps or resuming after a failure, pass `fetch`, `configure`,
+`build` or `package` after the optional target or family flag. Sources and build
+trees default to `.work/`. Set `THEROCK_WORK_DIR` to an absolute path on a
+larger disk if needed. Packages go to `packages/` unless you set
+`THEROCK_OUTPUT_DIR`. Use `CMAKE_BUILD_PARALLEL_LEVEL` to limit parallel jobs.
+Pass `--pilot` first to build just the compiler, ROCR/HSA, `rocminfo` and HIP.
+The full SDK and pilot install under the same prefix. Remove the pilot package
+before installing the individual SDK packages to avoid shared file ownership.
+
+## Package layout
+
+[config/rocm-packages.tsv](config/rocm-packages.tsv) records the package groups
+from the [AMD ROCm 10.2 transition guide](https://rocm.docs.amd.com/en/docs-10.2.0/about/transition-guide-TheRock.html#linux-packages-available-in-rocm-10-2-0).
+In particular, `amdrocm-ccl-dev` contains rocPRIM, rocThrust, hipCUB,
+rocWMMA, and libhipcxx. RCCL has its own `amdrocm-rccl` entry.
+
+The [native package manifest at the pinned commit](https://github.com/ROCm/TheRock/blob/9a27442c51d1857d642a0990bdd5de19a55226aa/build_tools/packaging/linux/package.json)
+supplies the artifact selectors for the file-level split. It uses
+`amdrocm-ccl-devel` and `amdrocm-threads` as manifest keys. Slackware uses
+`amdrocm-ccl-dev` and `amdrocm-thread` from the catalog. The packager assigns
+hipSPARSELt to BLAS, and combines runtime and development files when the
+manifest has both package variants. For profiling, ROCprofiler-SDK and
+ROCTracer files are owned by `amdrocm-profiler-base`, and the systems and
+compute tools by `amdrocm-profiler`. Every generated `.txz` has its own
+`install/slack-desc`. The SDK includes the components supported by TheRock
+for the selected GPU. For example, `gfx1100` excludes hipSPARSELt and
+ROCprofiler Compute.
+
+## Test and install
+
+Install the SDK package set with Slackware's `installpkg` as root. The example
+assumes a clean output directory containing one build of the SDK. Then
+activate the installed SDK in a fresh Bash session and run the smoke test.
+
+```bash
+installpkg packages/amdrocm-*-10.2.0-x86_64-1_gfx1100condor.txz
+source /opt/rocm/core-10.2/activate.sh
+./smoke-test.sh "$ROCM_PATH" gfx1100
+```
+
+Use `--compile-only` on a host without GPU access. The full smoke test runs
+`rocminfo` and executes a HIP kernel on a matching device. The pilot also
+supports testing directly from its build tree.
+
+```bash
+./smoke-test.sh .work/build-gfx1100/dist/rocm gfx1100 --compile-only
+```
+
+To switch back to the existing 7.2.4 environment, exit the activated shell.
+To remove the pilot package, run `removepkg rocm-therock-core` as root.
