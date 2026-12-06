@@ -58,6 +58,12 @@ Pass `--pilot` first to build just the compiler, ROCR/HSA, `rocminfo` and HIP.
 The full SDK and pilot install under the same prefix. Remove the pilot package
 before installing the individual SDK packages to avoid shared file ownership.
 
+If `rocRAND` failed while importing `amd_smi` from its generated
+`_init.cmake`, rerun the wrapper's `configure` step and then `build` with
+the same target and work directory. The wrapper patches the pinned source
+checkout so the primitive-library benchmark hook is used only when
+benchmarks are enabled. Ninja reuses completed build steps.
+
 ## Package layout
 
 [config/rocm-packages.tsv](config/rocm-packages.tsv) records the package groups

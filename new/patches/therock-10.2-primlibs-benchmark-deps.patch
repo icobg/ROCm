@@ -1,0 +1,12 @@
+diff --git a/math-libs/CMakeLists.txt b/math-libs/CMakeLists.txt
+--- a/math-libs/CMakeLists.txt
++++ b/math-libs/CMakeLists.txt
+@@ -11,7 +11,7 @@
+ if(NOT WIN32)
+   if(NOT TARGET amdsmi)
+     set(_primlibs_benchmark_enable "OFF")
+-  else()
++  elseif(_primlibs_benchmark_enable)
+     set(_primlibs_benchmark_deps amdsmi)
+     set(_primlibs_benchmark_includes therock_primlibs_benchmark_deps.cmake)
+   endif()

@@ -115,6 +115,11 @@ configure() {
     check_checkout
     [[ -f $source_stamp && -x $venv_dir/bin/python3 ]] ||
         die "Run $0 ${profile_arg}fetch before configuring."
+    # The pinned release injects an early amd_smi import even with benchmarks off.
+    local patch_file=$project_dir/patches/therock-10.2-primlibs-benchmark-deps.patch
+    if ! git -C "$source_dir" apply --reverse --check "$patch_file" 2>/dev/null; then
+        git -C "$source_dir" apply "$patch_file"
+    fi
     local exact_target=
     if [[ -z $family ]]; then
         exact_target=$gpu
