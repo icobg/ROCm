@@ -115,7 +115,15 @@ apply_local_patch() {
     local checkout=$1
     local patch_file=$project_dir/patches/$2
     if ! git -C "$checkout" apply --reverse --check "$patch_file" 2>/dev/null; then
+        printf 'Applying %s\n' "${patch_file##*/}"
         git -C "$checkout" apply "$patch_file"
+    fi
+}
+
+apply_local_patches() {
+    apply_local_patch "$source_dir" therock-10.2-primlibs-benchmark-deps.patch
+    if [[ $full == ON ]]; then
+        apply_local_patch "$source_dir/rocm-systems" rocm-10.2-hipfile-gcc16-format.patch
     fi
 }
 
@@ -123,10 +131,7 @@ configure() {
     check_checkout
     [[ -f $source_stamp && -x $venv_dir/bin/python3 ]] ||
         die "Run $0 ${profile_arg}fetch before configuring."
-    apply_local_patch "$source_dir" therock-10.2-primlibs-benchmark-deps.patch
-    if [[ $full == ON ]]; then
-        apply_local_patch "$source_dir/rocm-systems" rocm-10.2-hipfile-gcc16-format.patch
-    fi
+    apply_local_patches
     local exact_target=
     if [[ -z $family ]]; then
         exact_target=$gpu
@@ -152,6 +157,8 @@ configure() {
 
 build() {
     [[ -f $build_dir/build.ninja ]] || die "Run $0 ${profile_arg}configure before building."
+    check_checkout
+    apply_local_patches
     rm -f -- "$build_stamp"
     PATH="$venv_dir/bin:$PATH" cmake --build "$build_dir" --target "$build_target"
     touch -- "$build_stamp"

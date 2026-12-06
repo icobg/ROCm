@@ -65,9 +65,10 @@ checkout so the primitive-library benchmark hook is used only when
 benchmarks are enabled. Ninja reuses completed build steps.
 
 If `hipfile` failed in libstdc++ 16's `<format>` at the
-`[[__gnu__::__noinline__]]` attribute, rerun `configure` and `build` with
-the same target and work directory. The wrapper patches hipFile to hide
-HIP's macro while including `<chrono>`, then restores the macro.
+`[[__gnu__::__noinline__]]` attribute, rerun `build` with the same target
+and work directory. Both `configure` and `build` apply the local patches
+before invoking CMake. The hipFile patch hides HIP's macro while including
+`<chrono>`, then restores it.
 
 ## Package layout
 
