@@ -20,15 +20,33 @@ the Mirage emulator. TheRock documents a Rust 1.95 toolchain for Mirage.
 
 ## Build and package
 
-Use a checkout of this repository for the build scripts. Keep the checkout
-where it is and direct the build and package output to the production volume.
+If you already have your own `env.sh`, rename it to `env.local.sh` before
+pulling this version. If your file is still in `new/`, move it to
+`env.local.sh` in the repository root.
+
+Run the build from the repository root. Load [env.sh](env.sh) in Bash before
+running `build.sh`. Repeat the `source` command when you open a new shell.
 
 ```bash
 cd /path/to/ROCm
 git switch therock-10.2.0
-export THEROCK_WORK_DIR=/mnt/build/rocm-10.2/work
-export THEROCK_OUTPUT_DIR=/mnt/build/rocm-10.2/packages
+source ./env.sh
+./build.sh
 ```
+
+By default, the build uses `.work/`, writes archives to `packages/`, and
+starts with four parallel jobs. For a build volume outside the checkout,
+put the following in your local `env.local.sh`, then load `env.sh`.
+`env.sh` loads `env.local.sh` automatically. Git ignores the local file.
+
+```bash
+export ROCM_BUILD_ROOT=/mnt/build/rocm-10.2
+export CMAKE_BUILD_PARALLEL_LEVEL=4
+```
+
+With that setting the build uses `$ROCM_BUILD_ROOT/work` and
+`$ROCM_BUILD_ROOT/packages`. You can also set `THEROCK_WORK_DIR` and
+`THEROCK_OUTPUT_DIR` explicitly in `env.local.sh`.
 
 For a separate local checkout of the same committed revision, run
 `git worktree add --detach /mnt/build/rocm-packaging-src therock-10.2.0`
@@ -40,10 +58,9 @@ and fetches its pinned submodules. Build trees and generated packages are
 ignored by Git.
 
 If upgrading a checkout that previously built from `new/`, keep the same
-absolute `THEROCK_WORK_DIR` and `THEROCK_OUTPUT_DIR`. For builds that used the
-old defaults, set these to the existing `new/.work/` and `new/packages/`
-paths. Source your local `env.sh` from its current location, or move just
-that file to the repository root.
+absolute `THEROCK_WORK_DIR` and `THEROCK_OUTPUT_DIR` in `env.local.sh`.
+For builds that used the old defaults, set these to the existing
+`new/.work/` and `new/packages/` paths.
 
 Run the commands from the repository root.
 [config/rocm-version](config/rocm-version) sets the ROCm version, TheRock tag
@@ -52,17 +69,10 @@ install prefix. The
 [GPU definitions at the pinned commit](https://github.com/ROCm/TheRock/blob/9a27442c51d1857d642a0990bdd5de19a55226aa/cmake/therock_amdgpu_targets.cmake)
 list the accepted targets.
 
-```bash
-./build.sh
-```
-
 Pass an explicit target such as `./build.sh gfx1101` for one GPU, or
 `./build.sh --family` for all targets in the configured family.
 For separate steps or resuming after a failure, pass `fetch`, `configure`,
-`build` or `package` after the optional target or family flag. Sources and build
-trees default to `.work/`. Set `THEROCK_WORK_DIR` to an absolute path on a
-larger disk if needed. Packages go to `packages/` unless you set
-`THEROCK_OUTPUT_DIR`. Use `CMAKE_BUILD_PARALLEL_LEVEL` to limit parallel jobs.
+`build` or `package` after the optional target or family flag.
 Pass `--pilot` first to build just the compiler, ROCR/HSA, `rocminfo` and HIP.
 The full SDK and pilot install under the same prefix. Remove the pilot package
 before installing the individual SDK packages to avoid shared file ownership.

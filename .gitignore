@@ -1,6 +1,6 @@
 /.work/
 /packages/
-/env.sh
+/env.local.sh
 /new/.work/
 /new/packages/
 /new/env.sh
