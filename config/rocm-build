@@ -1,0 +1,11 @@
+# To use a dedicated build volume, uncomment this line and adjust the path.
+# ROCM_BUILD_ROOT=${ROCM_BUILD_ROOT:-/mnt/hd/build/rocm-10.2}
+ROCM_BUILD_ROOT=${ROCM_BUILD_ROOT:-"$_therock_env_dir"}
+
+if [[ $ROCM_BUILD_ROOT == "$_therock_env_dir" ]]; then
+    THEROCK_WORK_DIR=${THEROCK_WORK_DIR:-"$ROCM_BUILD_ROOT/.work"}
+else
+    THEROCK_WORK_DIR=${THEROCK_WORK_DIR:-"$ROCM_BUILD_ROOT/work"}
+fi
+THEROCK_OUTPUT_DIR=${THEROCK_OUTPUT_DIR:-"$ROCM_BUILD_ROOT/packages"}
+CMAKE_BUILD_PARALLEL_LEVEL=${CMAKE_BUILD_PARALLEL_LEVEL:-4}

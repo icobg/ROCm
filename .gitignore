@@ -1,4 +1,5 @@
 /.work/
+/logs/
 /packages/
 /env.local.sh
 /new/.work/

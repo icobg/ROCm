@@ -20,10 +20,6 @@ the Mirage emulator. TheRock documents a Rust 1.95 toolchain for Mirage.
 
 ## Build and package
 
-If you already have your own `env.sh`, rename it to `env.local.sh` before
-pulling this version. If your file is still in `new/`, move it to
-`env.local.sh` in the repository root.
-
 Run the build from the repository root. Load [env.sh](env.sh) in Bash before
 running `build.sh`. Repeat the `source` command when you open a new shell.
 
@@ -34,19 +30,36 @@ source ./env.sh
 ./build.sh
 ```
 
+`env.sh` reads the build settings from [config/rocm-build](config/rocm-build).
 By default, the build uses `.work/`, writes archives to `packages/`, and
 starts with four parallel jobs. For a build volume outside the checkout,
-put the following in your local `env.local.sh`, then load `env.sh`.
-`env.sh` loads `env.local.sh` automatically. Git ignores the local file.
+uncomment and adjust this line in `config/rocm-build` before sourcing `env.sh`.
 
 ```bash
-export ROCM_BUILD_ROOT=/mnt/build/rocm-10.2
-export CMAKE_BUILD_PARALLEL_LEVEL=4
+ROCM_BUILD_ROOT=${ROCM_BUILD_ROOT:-/mnt/hd/build/rocm-10.2}
 ```
 
-With that setting the build uses `$ROCM_BUILD_ROOT/work` and
-`$ROCM_BUILD_ROOT/packages`. You can also set `THEROCK_WORK_DIR` and
-`THEROCK_OUTPUT_DIR` explicitly in `env.local.sh`.
+This uses `work/` and `packages/` under the selected build root. An existing
+`env.local.sh` and variables already exported in the shell can still supply
+values for the build settings. Open a fresh shell before sourcing `env.sh`
+after changing the configured defaults.
+
+Run the optional build checks from the repository root.
+
+```bash
+bash ./env.sh --check
+```
+
+This creates `$ROCM_BUILD_ROOT/logs`, shows available disk space on the build
+volume, and lists the required tools and any that are missing. Run
+`source ./env.sh` to load settings into the shell where you will build.
+
+If the earlier build used these same absolute paths on the build volume,
+keep them to resume the build after moving the scripts out of `new/`. If
+the earlier build used the repository-local defaults under `new/`, point
+`THEROCK_WORK_DIR` to the absolute path of `new/.work` to resume it. Set
+`THEROCK_OUTPUT_DIR` to the absolute path of `new/packages` if you want to
+keep writing packages there.
 
 For a separate local checkout of the same committed revision, run
 `git worktree add --detach /mnt/build/rocm-packaging-src therock-10.2.0`
@@ -56,11 +69,6 @@ published to the packaging repository's Git remote. During `fetch`, the build
 script clones the pinned release directly from AMD's `ROCm/TheRock` repository
 and fetches its pinned submodules. Build trees and generated packages are
 ignored by Git.
-
-If upgrading a checkout that previously built from `new/`, keep the same
-absolute `THEROCK_WORK_DIR` and `THEROCK_OUTPUT_DIR` in `env.local.sh`.
-For builds that used the old defaults, set these to the existing
-`new/.work/` and `new/packages/` paths.
 
 Run the commands from the repository root.
 [config/rocm-version](config/rocm-version) sets the ROCm version, TheRock tag
