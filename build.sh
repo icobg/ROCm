@@ -2,10 +2,10 @@
 set -euo pipefail
 
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-# shellcheck source=new/config/rocm-version
+# shellcheck source=config/rocm-version
 source "$project_dir/config/rocm-version"
-tag=therock-10.2
-commit=9a27442c51d1857d642a0990bdd5de19a55226aa
+tag=$THEROCK_TAG
+commit=$THEROCK_COMMIT
 prefix=${ROCM_INSTALL_PREFIX#/}
 
 die() {
