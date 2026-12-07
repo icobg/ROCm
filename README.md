@@ -77,6 +77,14 @@ Pass `--pilot` first to build just the compiler, ROCR/HSA, `rocminfo` and HIP.
 The full SDK and pilot install under the same prefix. Remove the pilot package
 before installing the individual SDK packages to avoid shared file ownership.
 
+Run the three steps in sequence for `gfx1100`.
+
+```bash
+source ./env.sh
+
+./build.sh gfx1100 configure && ./build.sh gfx1100 build && ./build.sh gfx1100 package
+```
+
 If `rocRAND` failed while importing `amd_smi` from its generated
 `_init.cmake`, rerun the wrapper's `configure` step and then `build` with
 the same target and work directory. The wrapper patches the pinned source
@@ -172,3 +180,8 @@ ROCm 10.3.0, use `git switch -c therock-10.3.0 therock-10.2.0`.
    `/mnt/build/rocm-10.3/packages`. Build and package the SDK, install it on
    the test host using the generated order file, and run the HIP smoke test
    there before publishing it.
+
+## Alternative build
+
+This repository provides an alternative approach to building TheRock on
+Slackware. I recommend using James Patrick's build.
