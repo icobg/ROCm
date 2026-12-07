@@ -1,8 +1,0 @@
-clr
-rocm-llvm
-rocm-cmake
-rocminfo
-rocPRIM
-ROCR-Runtime
-rocm-device-libs
-rocm-comgr

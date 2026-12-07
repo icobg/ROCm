@@ -4,7 +4,9 @@ This branch builds and packages the ROCm SDK on Slackware x86_64 current.
 It pins the
 [TheRock 10.2 release](https://github.com/ROCm/TheRock/releases/tag/therock-10.2)
 to commit `9a27442c51d1857d642a0990bdd5de19a55226aa`.
-The original SlackBuilds are documented in [README-7.x.md](README-7.x.md).
+The ROCm 7.2.4 SlackBuilds and their build instructions are on the `main`
+branch. To keep both source trees open, run
+`git worktree add ../ROCm-7.x main` from this checkout.
 
 Use a Bash session with the system compiler and without an active ROCm or
 Python environment. The build needs Git, CMake 3.25 or newer, Ninja, Python

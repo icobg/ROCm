@@ -1,9 +1,0 @@
-rocm-llvm
-rocm-device-libs
-rocm-comgr
-clr
-ROCR-Runtime
-RapidJSON
-rocDecode
-rocJpeg
-pybind11
